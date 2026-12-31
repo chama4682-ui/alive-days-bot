@@ -9,6 +9,12 @@ on:
 permissions:
   issues: write
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   checkin:
@@ -16,11 +22,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Generate report
+        run: |
+          python3 main.py > message.md
+          mkdir -p site
+          python3 gen_page.py > site/index.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
       - name: Create daily checkin issue
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 main.py > message.md
           TITLE=$(head -n 1 message.md)
           tail -n +2 message.md > body.md
           # 去重：当天已发过就不再发
@@ -30,3 +49,14 @@ jobs:
             exit 0
           fi
           gh issue create --title "$TITLE" --body-file body.md --label "每日打卡"
+
+  deploy:
+    needs: checkin
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
