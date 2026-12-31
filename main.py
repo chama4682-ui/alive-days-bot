@@ -142,7 +142,7 @@ def main():
     print()
     print(f"💬 今日鼓励语：**{quote}**")
     print()
-    print("🖥️ **今日赛博报告已生成**：[点这里查看 LIFE-OS 全屏页面](https://chama4682-ui.github.io/alive-days-bot/)")
+    print("✅ **[点这里去签到](https://chama4682-ui.github.io/alive-days-bot/)** —— 打开页面按一下，今天就算数。")
     print()
     print("今天也要好好活着。🕊️")
 
