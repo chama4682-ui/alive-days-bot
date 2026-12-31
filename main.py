@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-BIRTHDAY = date(1990, 2, 24)
+BIRTHDAY = date(1997, 2, 24)
 TZ = timezone(timedelta(hours=8))  # 北京时间
 
 QUOTES = [
@@ -138,7 +138,7 @@ def main():
     age = today.year - BIRTHDAY.year - (0 if birthday_passed else 1)
     print(f"🌅 第 {days} 天 | {today.isoformat()}")
     print()
-    print(f"从 1990-02-24 算起，你已经存活了 **{days} 天**（约 {years} 年，满 {age} 周岁）。")
+    print(f"从 1997-02-24 算起，你已经存活了 **{days} 天**（约 {years} 年，满 {age} 周岁）。")
     print()
     print(f"💬 今日鼓励语：**{quote}**")
     print()
