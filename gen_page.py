@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成赛博朋克风格的每日存活报告页面 site/index.html"""
+"""生成「深空存在报告」页面 site/index.html —— 极简、暗色、单一视觉焦点"""
 import hashlib
 import os
 import sys
@@ -35,14 +35,14 @@ def main():
     weekday = "一二三四五六日"[today.weekday()]
 
     html = PAGE.replace("@@DAYS@@", f"{days:,}") \
+               .replace("@@DAYSRAW@@", str(days)) \
                .replace("@@HOURS@@", f"{hours:,}") \
                .replace("@@MINUTES@@", f"{minutes:,}") \
                .replace("@@AGE@@", str(age)) \
                .replace("@@TOBDAY@@", str(to_bday)) \
                .replace("@@LIFEPCT@@", f"{life_pct:.2f}") \
-               .replace("@@DATE@@", f"{date_str} WEEK-{weekday}") \
-               .replace("@@QUOTE@@", quote) \
-               .replace("@@SEED@@", today.isoformat())
+               .replace("@@DATE@@", f"{date_str} 星期{weekday}") \
+               .replace("@@QUOTE@@", quote)
     print(html)
 
 
@@ -51,196 +51,231 @@ PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIFE-OS // 存活报告</title>
+<title>存在报告 · Presence</title>
 <style>
-  :root {
-    --cyan: #00f0ff;
-    --magenta: #ff2bd6;
-    --amber: #ffb800;
-    --bg: #04070f;
-  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
   body {
-    background: var(--bg);
-    color: #c8e6ff;
-    font-family: "Consolas", "Courier New", "Microsoft YaHei", monospace;
+    background: #060810;
+    color: #e8eef7;
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
-    position: relative;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  /* 背景网格 */
-  body::before {
-    content: "";
-    position: fixed; inset: 0;
-    background:
-      linear-gradient(rgba(0,240,255,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,240,255,.05) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: linear-gradient(to bottom, transparent, black 20%, black 75%, transparent);
-    pointer-events: none;
-    z-index: 0;
-  }
-  body::after { /* 扫描线 */
-    content: "";
-    position: fixed; inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
-    pointer-events: none;
-    z-index: 9;
-  }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
 
-  /* 顶部 HUD */
-  .hud {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 12px; letter-spacing: 2px; color: #4d7ea8;
-    border-bottom: 1px solid rgba(0,240,255,.25);
-    padding-bottom: 12px; margin-bottom: 40px;
+  /* ---- 背景：极光 + 星尘 ---- */
+  .aurora { position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0; }
+  .a1 { width: 56vmax; height: 56vmax; left: -18vmax; top: -22vmax;
+        background: radial-gradient(circle, rgba(56,132,255,.16), transparent 62%);
+        animation: drift1 34s ease-in-out infinite alternate; }
+  .a2 { width: 48vmax; height: 48vmax; right: -16vmax; bottom: -18vmax;
+        background: radial-gradient(circle, rgba(168,85,247,.13), transparent 62%);
+        animation: drift2 41s ease-in-out infinite alternate; }
+  .a3 { width: 30vmax; height: 30vmax; right: 8vmax; top: -10vmax;
+        background: radial-gradient(circle, rgba(34,211,238,.10), transparent 60%);
+        animation: drift1 47s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(9vmax, 6vmax) scale(1.12); } }
+  @keyframes drift2 { to { transform: translate(-7vmax, -8vmax) scale(1.08); } }
+
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .7;
+    background-image:
+      radial-gradient(1px 1px at 18% 32%, rgba(255,255,255,.5), transparent 100%),
+      radial-gradient(1px 1px at 67% 18%, rgba(255,255,255,.35), transparent 100%),
+      radial-gradient(1.5px 1.5px at 82% 64%, rgba(190,220,255,.45), transparent 100%),
+      radial-gradient(1px 1px at 34% 78%, rgba(255,255,255,.30), transparent 100%),
+      radial-gradient(1px 1px at 52% 46%, rgba(200,230,255,.40), transparent 100%),
+      radial-gradient(1.5px 1.5px at 9% 58%, rgba(255,255,255,.28), transparent 100%),
+      radial-gradient(1px 1px at 91% 36%, rgba(255,255,255,.35), transparent 100%),
+      radial-gradient(1px 1px at 44% 9%,  rgba(220,240,255,.30), transparent 100%);
+    background-size: 640px 640px;
   }
-  .hud .dot { color: #37ff8b; animation: blink 1.2s infinite; }
-  @keyframes blink { 50% { opacity: .15; } }
 
-  .sysline { color: #37ff8b; font-size: 13px; margin-bottom: 6px; }
-  .sysline::before { content: "> "; color: var(--cyan); }
+  /* ---- 主体 ---- */
+  main {
+    position: relative; z-index: 1;
+    width: min(680px, 92vw);
+    padding: 9vh 0 7vh;
+  }
 
-  /* 主计数器 */
-  .counter {
+  .meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; letter-spacing: .28em; color: #5b6880;
+    padding-bottom: 18px; margin-bottom: 0;
+  }
+  .meta b { font-weight: 500; color: #7f8ca3; }
+  .rule { height: 1px; background: linear-gradient(90deg, rgba(148,163,199,.35), rgba(148,163,199,.06)); margin-bottom: 11vh; }
+
+  /* ---- 主数字 ---- */
+  .eyebrow {
     text-align: center;
-    margin: 30px 0 46px;
-    position: relative;
+    font-size: 13px; letter-spacing: .55em; text-indent: .55em;
+    color: #8b97ad;
+    margin-bottom: 2.4vh;
   }
-  .label { font-size: 14px; letter-spacing: 6px; color: #6db3d9; margin-bottom: 6px; }
+  .hero { text-align: center; position: relative; }
+  .halo {
+    position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%);
+    width: 78%; height: 120%;
+    background: radial-gradient(ellipse, rgba(99,140,255,.14), transparent 66%);
+    filter: blur(34px); pointer-events: none;
+  }
   .days {
-    font-size: clamp(72px, 18vw, 150px);
-    font-weight: 800;
-    color: var(--cyan);
-    text-shadow: 0 0 8px rgba(0,240,255,.9), 0 0 30px rgba(0,240,255,.55), 0 0 80px rgba(0,240,255,.35);
-    line-height: 1.05;
-    animation: flicker 4s infinite;
-  }
-  @keyframes flicker {
-    0%, 94%, 98%, 100% { opacity: 1; }
-    95% { opacity: .55; }
-    97% { opacity: .8; }
-  }
-  .days .unit { font-size: .32em; color: var(--magenta); text-shadow: 0 0 12px rgba(255,43,214,.8); margin-left: 8px; }
-  .subtitle { margin-top: 10px; color: var(--magenta); font-size: 14px; letter-spacing: 3px; }
-
-  /* 数据面板 */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 14px;
-    margin-bottom: 30px;
-  }
-  .card {
-    background: linear-gradient(160deg, rgba(0,240,255,.07), rgba(255,43,214,.05));
-    border: 1px solid rgba(0,240,255,.3);
-    padding: 16px 18px;
     position: relative;
-    backdrop-filter: blur(4px);
+    font-size: clamp(84px, 21vw, 172px);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: .01em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(165deg, #dbeafe 4%, #7cc4fb 34%, #8f7df6 68%, #d896f2 96%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 6px 34px rgba(110,140,255,.30));
   }
-  .card::before {
-    content: "";
-    position: absolute; top: -1px; left: -1px;
-    width: 14px; height: 14px;
-    border-top: 2px solid var(--cyan);
-    border-left: 2px solid var(--cyan);
+  .unit {
+    font-size: clamp(20px, 4.4vw, 30px);
+    font-weight: 300; color: #94a0b8;
+    margin-left: .35em; letter-spacing: .3em;
   }
-  .card::after {
-    content: "";
-    position: absolute; bottom: -1px; right: -1px;
-    width: 14px; height: 14px;
-    border-bottom: 2px solid var(--magenta);
-    border-right: 2px solid var(--magenta);
+  .since {
+    margin-top: 2.6vh;
+    text-align: center;
+    font-size: 12px; letter-spacing: .4em; text-indent: .4em;
+    color: #5b6880;
   }
-  .card .k { font-size: 11px; letter-spacing: 2px; color: #4d7ea8; margin-bottom: 8px; }
-  .card .v { font-size: 26px; font-weight: 700; color: #eaffff; }
-  .card .v small { font-size: 12px; color: #6db3d9; font-weight: 400; }
-  .card:nth-child(2) .v { color: var(--amber); text-shadow: 0 0 10px rgba(255,184,0,.5); }
-  .card:nth-child(3) .v { color: var(--magenta); text-shadow: 0 0 10px rgba(255,43,214,.5); }
 
-  /* 生命进度条 */
-  .lifebar { margin-bottom: 34px; }
-  .lifebar .row { display: flex; justify-content: space-between; font-size: 12px; color: #4d7ea8; letter-spacing: 2px; margin-bottom: 8px; }
-  .track {
-    height: 14px;
-    border: 1px solid rgba(0,240,255,.35);
-    padding: 2px;
-    background: rgba(0,0,0,.4);
+  /* ---- 人生进度 ---- */
+  .life { margin: 9vh 0 0; }
+  .life .row {
+    display: flex; justify-content: space-between;
+    font-size: 11px; letter-spacing: .3em; color: #6b7891;
+    margin-bottom: 12px;
   }
+  .life .row b { font-weight: 500; color: #9fb4d8; font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+  .track { position: relative; height: 2px; background: rgba(148,163,199,.16); }
   .fill {
-    height: 100%;
-    background: repeating-linear-gradient(45deg, var(--cyan) 0 8px, #0092a8 8px 16px);
-    box-shadow: 0 0 12px rgba(0,240,255,.7);
-    animation: scan 2.4s linear infinite;
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: linear-gradient(90deg, rgba(124,196,251,.25), #7cc4fb, #8f7df6);
+    box-shadow: 0 0 12px rgba(124,196,251,.55);
+    width: 0;
+    animation: grow 1.6s cubic-bezier(.25,.7,.2,1) .7s forwards;
   }
-  @keyframes scan { to { background-position: 32px 0; } }
+  .fill::after {
+    content: ""; position: absolute; right: -4px; top: 50%;
+    width: 8px; height: 8px; transform: translateY(-50%) rotate(45deg);
+    background: #cfe3ff;
+    box-shadow: 0 0 14px 3px rgba(143,125,246,.85);
+  }
+  @keyframes grow { to { width: var(--w); } }
 
-  /* 语录终端窗 */
-  .terminal {
-    border: 1px solid rgba(55,255,139,.4);
-    background: rgba(3,12,8,.8);
-    box-shadow: 0 0 24px rgba(55,255,139,.12), inset 0 0 40px rgba(55,255,139,.04);
-    padding: 0;
-    margin-bottom: 30px;
+  /* ---- 数据行 ---- */
+  .stats {
+    display: flex; justify-content: space-between;
+    margin-top: 7vh;
+    text-align: center;
   }
-  .term-head {
-    display: flex; gap: 8px; align-items: center;
-    padding: 10px 14px;
-    border-bottom: 1px solid rgba(55,255,139,.25);
-    font-size: 12px; color: #37ff8b; letter-spacing: 2px;
+  .stat { flex: 1; padding: 0 8px; }
+  .stat + .stat { border-left: 1px solid rgba(148,163,199,.14); }
+  .stat .k { font-size: 11px; letter-spacing: .32em; text-indent: .32em; color: #6b7891; margin-bottom: 10px; }
+  .stat .v {
+    font-size: clamp(19px, 4vw, 26px); font-weight: 300;
+    color: #dce6f5; font-variant-numeric: tabular-nums;
   }
-  .term-head i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .term-head i:nth-child(1) { background: #ff5f57; }
-  .term-head i:nth-child(2) { background: #ffb800; }
-  .term-head i:nth-child(3) { background: #37ff8b; }
-  .term-body { padding: 22px 18px; font-size: 17px; line-height: 1.9; color: #d7ffe9; }
-  .term-body .prompt { color: #37ff8b; margin-right: 8px; }
-  .cursor { display: inline-block; width: 9px; height: 1.1em; background: #37ff8b; vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+  .stat .v small { font-size: 12px; color: #7f8ca3; font-weight: 400; margin-left: 2px; }
 
-  .footer { text-align: center; font-size: 11px; color: #2e4a66; letter-spacing: 2px; line-height: 2; }
-  .footer a { color: var(--cyan); text-decoration: none; }
+  /* ---- 语录 ---- */
+  .quote-block { margin-top: 10vh; text-align: center; }
+  .quote-block .qmark { font-size: 34px; color: #4d5a74; font-family: Georgia, serif; line-height: 1; }
+  .quote {
+    margin: 10px auto 0; max-width: 30em;
+    font-size: clamp(16px, 3.4vw, 19px);
+    font-weight: 300; line-height: 2.15;
+    color: #dbe4f0;
+  }
+
+  /* ---- 页脚 ---- */
+  .foot {
+    margin-top: 9vh; text-align: center;
+    font-size: 11px; letter-spacing: .3em; color: #454f63;
+  }
+
+  /* ---- 入场动画 ---- */
+  .reveal { opacity: 0; transform: translateY(16px); animation: rise 1s cubic-bezier(.2,.65,.25,1) forwards; }
+  .d1 { animation-delay: .1s } .d2 { animation-delay: .28s } .d3 { animation-delay: .46s }
+  .d4 { animation-delay: .64s } .d5 { animation-delay: .82s } .d6 { animation-delay: 1s }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { animation: none; opacity: 1; transform: none; }
+    .fill { animation: none; width: var(--w); }
+    .aurora { animation: none; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hud">
-    <span><span class="dot">●</span> LIFE-OS v3.7 ONLINE</span>
-    <span>@@DATE@@</span>
-  </div>
+<div class="aurora a1"></div>
+<div class="aurora a2"></div>
+<div class="aurora a3"></div>
+<div class="stars"></div>
 
-  <div class="sysline">SYS // 读取生命存档… [OK]</div>
-  <div class="sysline">SYS // 校验存在性… [CONFIRMED]</div>
-  <div class="sysline">SYS // 你还在这里，这就是今天最重要的系统事件。</div>
+<main>
+  <header class="reveal d1">
+    <div class="meta"><b>存在报告 · PRESENCE</b><span>@@DATE@@</span></div>
+    <div class="rule"></div>
+  </header>
 
-  <div class="counter">
-    <div class="label">你已存活</div>
-    <div class="days">@@DAYS@@<span class="unit">天</span></div>
-    <div class="subtitle">DAYS ALIVE SINCE 1997.02.24</div>
-  </div>
+  <section class="reveal d2">
+    <div class="eyebrow">你 已 存 活</div>
+    <div class="hero">
+      <div class="halo"></div>
+      <span class="days" data-target="@@DAYSRAW@@">@@DAYS@@</span><span class="unit">天</span>
+    </div>
+    <div class="since">自 一九九七年二月二十四日 起</div>
+  </section>
 
-  <div class="grid">
-    <div class="card"><div class="k">总小时 HOURS</div><div class="v">@@HOURS@@</div></div>
-    <div class="card"><div class="k">总分钟 MINUTES</div><div class="v">@@MINUTES@@</div></div>
-    <div class="card"><div class="k">距下次生日 NEXT BIRTHDAY</div><div class="v">@@TOBDAY@@ <small>天</small></div></div>
-    <div class="card"><div class="k">当前年龄 AGE</div><div class="v">@@AGE@@ <small>岁</small></div></div>
-  </div>
+  <section class="life reveal d3">
+    <div class="row"><span>人生进度 · 按九十岁计</span><b>@@LIFEPCT@@%</b></div>
+    <div class="track"><div class="fill" style="--w: @@LIFEPCT@@%"></div></div>
+  </section>
 
-  <div class="lifebar">
-    <div class="row"><span>人生进度（按 90 岁估算）</span><span>@@LIFEPCT@@%</span></div>
-    <div class="track"><div class="fill" style="width: @@LIFEPCT@@%"></div></div>
-  </div>
+  <section class="stats reveal d4">
+    <div class="stat"><div class="k">小 时</div><div class="v">@@HOURS@@</div></div>
+    <div class="stat"><div class="k">分 钟</div><div class="v">@@MINUTES@@</div></div>
+    <div class="stat"><div class="k">距生日</div><div class="v">@@TOBDAY@@<small>天</small></div></div>
+    <div class="stat"><div class="k">年 岁</div><div class="v">@@AGE@@<small>岁</small></div></div>
+  </section>
 
-  <div class="terminal">
-    <div class="term-head"><i></i><i></i><i></i><span>DAILY_MOTIVATION.sh — 今日鼓励语</span></div>
-    <div class="term-body"><span class="prompt">$</span>echo "@@QUOTE@@"<span class="cursor"></span></div>
-  </div>
+  <section class="quote-block reveal d5">
+    <div class="qmark">“</div>
+    <p class="quote">@@QUOTE@@</p>
+  </section>
 
-  <div class="footer">
-    SESSION @@SEED@@ // POWERED BY GITHUB ACTIONS<br>
-    明天 06:00 自动刷新 · KEEP ALIVE, HUMAN.
-  </div>
-</div>
+  <footer class="foot reveal d6">每天 06:00 · 由 GitHub Actions 生成</footer>
+</main>
+
+<script>
+  // 主数字滚动：从 0 数到目标，1.8s 缓出
+  (function () {
+    var el = document.querySelector(".days");
+    if (!el || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    var target = parseInt(el.dataset.target, 10);
+    var t0 = null, DUR = 1800;
+    function fmt(n) { return n.toLocaleString("en-US"); }
+    function tick(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / DUR, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    el.textContent = fmt(0);
+    requestAnimationFrame(tick);
+  })();
+</script>
 </body>
 </html>
 """
